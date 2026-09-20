@@ -3229,7 +3229,7 @@
   "account_cost": 340.0,
   "reset_cost": null,
   "unmodeled_rules": [
-   "CONFLICT INSIDE PRIMARY SOURCES: lucidtrading.com's pricing card states 'Min Day to Payout: 5' for every size, but the help-center payout article lists ONLY two criteria (20% consistency + profit goal) and never mentions a day requirement. Recorded as 5 (the more restrictive, and what a buyer sees at checkout). The DLL article lists this size's Initial Trail Balance as 'None' (the switchover is N/A because there is no DLL) while the drawdown article gives 26100 \u2014 use 26100. Accounts purchased on/after 2026-01-18 15:00 ET are NOT eligible for the Live Bonus. Max 5 payouts.",
+   "CONFLICT INSIDE PRIMARY SOURCES: lucidtrading.com's pricing card states 'Min Day to Payout: 5' for every size, but the help-center payout article lists ONLY two criteria (20% consistency + profit goal) and never mentions a day requirement. Recorded as 5 (the more restrictive, and what a buyer sees at checkout). The DLL article lists this size's Initial Trail Balance as 'None' (the switchover is N/A because there is no DLL) while the drawdown article gives 26100 — use 26100. Accounts purchased on/after 2026-01-18 15:00 ET are NOT eligible for the Live Bonus. Max 5 payouts.",
    "max_withdrawal is conditional in the source (\"payouts 1-3: 1000; payouts 4-5: 1000\") and is not modelled"
   ],
   "verified": false,
@@ -3302,7 +3302,7 @@
   "account_cost": 700.0,
   "reset_cost": null,
   "unmodeled_rules": [
-   "MAX DD IS 3500 AND TRAIL IS 103600 \u2014 both differ from every other Lucid 100K variant (3000 / 103100). Profit goal drops from 6000 to 3500 after payout 1. Max 5 payouts.",
+   "MAX DD IS 3500 AND TRAIL IS 103600 — both differ from every other Lucid 100K variant (3000 / 103100). Profit goal drops from 6000 to 3500 after payout 1. Max 5 payouts.",
    "max_withdrawal is conditional in the source (\"payouts 1-3: 2500; payouts 4-5: 3000\") and is not modelled",
    "daily_loss_limit is conditional in the source (\"2100 fixed while balance < 103600; above it LucidScale = 0.60 * highes\") and is not modelled"
   ],
@@ -3339,7 +3339,7 @@
   "account_cost": 840.0,
   "reset_cost": null,
   "unmodeled_rules": [
-   "MAX DD IS 5000 AND TRAIL IS 155100 \u2014 both differ from every other Lucid 150K variant (4500 / 154600). Profit goal drops from 9000 to 4500 after payout 1. Max 5 payouts.",
+   "MAX DD IS 5000 AND TRAIL IS 155100 — both differ from every other Lucid 150K variant (4500 / 154600). Profit goal drops from 9000 to 4500 after payout 1. Max 5 payouts.",
    "max_withdrawal is conditional in the source (\"payouts 1-3: 3000; payouts 4-5: 3500\") and is not modelled",
    "daily_loss_limit is conditional in the source (\"3000 fixed while balance < 155100; above it LucidScale = 0.60 * highes\") and is not modelled"
   ],
@@ -3376,7 +3376,7 @@
   "account_cost": 100.0,
   "reset_cost": 60.0,
   "unmodeled_rules": [
-   "min_days=2 is NOT an explicit rule \u2014 it is forced by the 50% consistency arithmetic; the firm markets 'funded in as little as 2 days'. Cushion example published by Lucid: 25K target 1250 -> largest day 650 allowed vs the naive 625. Cushion is a PERCENTAGE of actual daily profit, NOT a fixed dollar amount."
+   "min_days=2 is NOT an explicit rule — it is forced by the 50% consistency arithmetic; the firm markets 'funded in as little as 2 days'. Cushion example published by Lucid: 25K target 1250 -> largest day 650 allowed vs the naive 625. Cushion is a PERCENTAGE of actual daily profit, NOT a fixed dollar amount."
   ],
   "verified": false,
   "retrieved": "2026-07-25",
@@ -3517,7 +3517,7 @@
   "reset_cost": null,
   "unmodeled_rules": [
    "Requesting a payout immediately snaps the MLL to the locked balance. Scaling plan ACTIVE (unlike Pro/Direct) and updates only at session close. Max 5 payouts, then moved live. Day counter and net-profit condition both reset after every approved payout.",
-   "max_withdrawal is conditional in the source (\"50% of profit, capped at 1000 \u2014 cap does NOT rise with later payouts\") and is not modelled"
+   "max_withdrawal is conditional in the source (\"50% of profit, capped at 1000 — cap does NOT rise with later payouts\") and is not modelled"
   ],
   "verified": false,
   "retrieved": "2026-07-25",
@@ -3553,7 +3553,7 @@
   "reset_cost": null,
   "unmodeled_rules": [
    "Payout request snaps the MLL to the locked balance. Scaling plan active. Max 5 payouts.",
-   "max_withdrawal is conditional in the source (\"50% of profit, capped at 2000 \u2014 cap does NOT rise with later payouts\") and is not modelled"
+   "max_withdrawal is conditional in the source (\"50% of profit, capped at 2000 — cap does NOT rise with later payouts\") and is not modelled"
   ],
   "verified": false,
   "retrieved": "2026-07-25",
@@ -3589,7 +3589,7 @@
   "reset_cost": null,
   "unmodeled_rules": [
    "Payout request snaps the MLL to the locked balance. Scaling plan active. Max 5 payouts.",
-   "max_withdrawal is conditional in the source (\"50% of profit, capped at 2500 \u2014 cap does NOT rise with later payouts\") and is not modelled"
+   "max_withdrawal is conditional in the source (\"50% of profit, capped at 2500 — cap does NOT rise with later payouts\") and is not modelled"
   ],
   "verified": false,
   "retrieved": "2026-07-25",
@@ -3625,7 +3625,7 @@
   "reset_cost": null,
   "unmodeled_rules": [
    "Payout request snaps the MLL to the locked balance. Scaling plan active. Max 5 payouts.",
-   "max_withdrawal is conditional in the source (\"50% of profit, capped at 3000 \u2014 cap does NOT rise with later payouts\") and is not modelled"
+   "max_withdrawal is conditional in the source (\"50% of profit, capped at 3000 — cap does NOT rise with later payouts\") and is not modelled"
   ],
   "verified": false,
   "retrieved": "2026-07-25",
@@ -3765,7 +3765,7 @@
   "account_cost": 0.0,
   "reset_cost": null,
   "unmodeled_rules": [
-   "Live Bonus: reach 4600 live profit -> 4500 paid out. Starts at $0 balance. This is the only size where CBOT and NYMEX caps diverge from CME \u2014 a per-exchange contract limit a naive simulator will miss."
+   "Live Bonus: reach 4600 live profit -> 4500 paid out. Starts at $0 balance. This is the only size where CBOT and NYMEX caps diverge from CME — a per-exchange contract limit a naive simulator will miss."
   ],
   "verified": false,
   "retrieved": "2026-07-25",
@@ -3940,7 +3940,7 @@
   "account_cost": 0.0,
   "reset_cost": null,
   "unmodeled_rules": [
-   "Max 5 simultaneous accounts. 2-week cooldown starts only after the LAST live account is blown \u2014 active Maxx evals may keep trading and even return to live during that window. Repeatable indefinitely if the trader earns profits above the live drawdown. Full-porting near the live MLL can trigger extended cooldown or permanent program removal. Whether the live account starts at $0 like standard LucidLive is NOT stated."
+   "Max 5 simultaneous accounts. 2-week cooldown starts only after the LAST live account is blown — active Maxx evals may keep trading and even return to live during that window. Repeatable indefinitely if the trader earns profits above the live drawdown. Full-porting near the live MLL can trigger extended cooldown or permanent program removal. Whether the live account starts at $0 like standard LucidLive is NOT stated."
   ],
   "verified": false,
   "retrieved": "2026-07-25",
@@ -4077,14 +4077,14 @@
   "min_payout": null,
   "max_withdrawal": null,
   "automation_allowed": true,
-  "account_cost": 135.0,
-  "reset_cost": 90.0,
+  "account_cost": null,
+  "reset_cost": null,
   "unmodeled_rules": [
-   "One-time fee, no rebilling, no time limit to pass. Explicitly passable in ONE trading day. Breached evals are resettable but auto-deleted after 30 days if not reset."
+   "2026-09-20 pricing card: Daily Loss Limit is an ON/OFF toggle chosen at purchase (Javier runs OFF -> modeled as none). Max size 4 mini OR 40 micro. Pass in as little as one day, no consistency rule. One-time payment $192 ($140.40 with coupon), reset $140. Activation fee free. (Values read from the 50K card; this size assumed to share the toggle/consistency rules, its own fee/payout numbers NOT captured.)"
   ],
   "verified": false,
-  "retrieved": "2026-07-25",
-  "source_url": "https://support.lucidtrading.com/en/articles/12890029-lucidpro-evaluation-account | https://support.lucidtrading.com/en/articles/12890136-lucidpro-drawdown | https://lucidtrading.com/#plans",
+  "retrieved": "2026-09-20",
+  "source_url": "https://lucidtrading.com/#plans (50K PRO EVAL card, screenshot 2026-09-20)",
   "breach_source": "UNVERIFIED - Lucid's docs say 'balance' throughout and never 'equity' or 'unrealized'; a help-centre search for 'unrealized' returns zero articles"
  },
  {
@@ -4099,7 +4099,7 @@
   "hwm_basis": "eod_close",
   "breach_basis": null,
   "dd_lock_offset": 100.0,
-  "daily_loss_limit": 1200.0,
+  "daily_loss_limit": null,
   "dll_soft": false,
   "consistency_pct": null,
   "consistency_effect": null,
@@ -4112,14 +4112,14 @@
   "min_payout": null,
   "max_withdrawal": null,
   "automation_allowed": true,
-  "account_cost": 185.0,
-  "reset_cost": 120.0,
+  "account_cost": 192.0,
+  "reset_cost": 140.0,
   "unmodeled_rules": [
-   "Hitting the DLL is a SOFT breach \u2014 trading locks until the next session, the account is NOT lost. One-time fee, no time limit. Passable in one trading day."
+   "2026-09-20 pricing card: Daily Loss Limit is an ON/OFF toggle chosen at purchase (Javier runs OFF -> modeled as none). Max size 4 mini OR 40 micro. Pass in as little as one day, no consistency rule. One-time payment $192 ($140.40 with coupon), reset $140. Activation fee free."
   ],
-  "verified": false,
-  "retrieved": "2026-07-25",
-  "source_url": "https://support.lucidtrading.com/en/articles/12890029-lucidpro-evaluation-account | https://support.lucidtrading.com/en/articles/12890122-lucidpro-daily-loss-limit | https://lucidtrading.com/#plans",
+  "verified": true,
+  "retrieved": "2026-09-20",
+  "source_url": "https://lucidtrading.com/#plans (50K PRO EVAL card, screenshot 2026-09-20)",
   "breach_source": "UNVERIFIED - Lucid's docs say 'balance' throughout and never 'equity' or 'unrealized'; a help-centre search for 'unrealized' returns zero articles"
  },
  {
@@ -4134,7 +4134,7 @@
   "hwm_basis": "eod_close",
   "breach_basis": null,
   "dd_lock_offset": 100.0,
-  "daily_loss_limit": 1800.0,
+  "daily_loss_limit": null,
   "dll_soft": false,
   "consistency_pct": null,
   "consistency_effect": null,
@@ -4147,14 +4147,14 @@
   "min_payout": null,
   "max_withdrawal": null,
   "automation_allowed": true,
-  "account_cost": 285.0,
-  "reset_cost": 180.0,
+  "account_cost": null,
+  "reset_cost": null,
   "unmodeled_rules": [
-   "DLL is a soft breach. One-time fee, no time limit. Passable in one trading day."
+   "2026-09-20 pricing card: Daily Loss Limit is an ON/OFF toggle chosen at purchase (Javier runs OFF -> modeled as none). Max size 4 mini OR 40 micro. Pass in as little as one day, no consistency rule. One-time payment $192 ($140.40 with coupon), reset $140. Activation fee free. (Values read from the 50K card; this size assumed to share the toggle/consistency rules, its own fee/payout numbers NOT captured.)"
   ],
   "verified": false,
-  "retrieved": "2026-07-25",
-  "source_url": "https://support.lucidtrading.com/en/articles/12890029-lucidpro-evaluation-account | https://lucidtrading.com/#plans",
+  "retrieved": "2026-09-20",
+  "source_url": "https://lucidtrading.com/#plans (50K PRO EVAL card, screenshot 2026-09-20)",
   "breach_source": "UNVERIFIED - Lucid's docs say 'balance' throughout and never 'equity' or 'unrealized'; a help-centre search for 'unrealized' returns zero articles"
  },
  {
@@ -4169,7 +4169,7 @@
   "hwm_basis": "eod_close",
   "breach_basis": null,
   "dd_lock_offset": 100.0,
-  "daily_loss_limit": 2700.0,
+  "daily_loss_limit": null,
   "dll_soft": false,
   "consistency_pct": null,
   "consistency_effect": null,
@@ -4182,14 +4182,14 @@
   "min_payout": null,
   "max_withdrawal": null,
   "automation_allowed": true,
-  "account_cost": 370.0,
-  "reset_cost": 245.0,
+  "account_cost": null,
+  "reset_cost": null,
   "unmodeled_rules": [
-   "NOTE the 150K trail is 154600 (start + 4600), not start + 4500 \u2014 Lucid's own table. DLL is a soft breach."
+   "2026-09-20 pricing card: Daily Loss Limit is an ON/OFF toggle chosen at purchase (Javier runs OFF -> modeled as none). Max size 4 mini OR 40 micro. Pass in as little as one day, no consistency rule. One-time payment $192 ($140.40 with coupon), reset $140. Activation fee free. (Values read from the 50K card; this size assumed to share the toggle/consistency rules, its own fee/payout numbers NOT captured.)"
   ],
   "verified": false,
-  "retrieved": "2026-07-25",
-  "source_url": "https://support.lucidtrading.com/en/articles/12890029-lucidpro-evaluation-account | https://support.lucidtrading.com/en/articles/12890136-lucidpro-drawdown | https://lucidtrading.com/#plans",
+  "retrieved": "2026-09-20",
+  "source_url": "https://lucidtrading.com/#plans (50K PRO EVAL card, screenshot 2026-09-20)",
   "breach_source": "UNVERIFIED - Lucid's docs say 'balance' throughout and never 'equity' or 'unrealized'; a help-centre search for 'unrealized' returns zero articles"
  },
  {
@@ -4208,25 +4208,23 @@
   "dll_soft": false,
   "consistency_pct": 40.0,
   "consistency_effect": "blocks_payout",
-  "min_days": 0,
+  "min_days": 3,
   "qualifying_day_min_profit": null,
   "max_contracts": 2,
   "micro_ratio": 10.0,
   "profit_split": 0.9,
   "buffer_required": null,
-  "min_payout": 500.0,
+  "min_payout": null,
   "max_withdrawal": null,
   "automation_allowed": true,
   "account_cost": 0.0,
   "reset_cost": null,
   "unmodeled_rules": [
-   "NO minimum-trading-days requirement \u2014 the canonical payout article lists exactly 3 criteria: min profit goal, 40% consistency, profit over buffer. Consistency is 40% only for accounts purchased/reset on or after 2025-11-28 15:00 ET; earlier accounts keep 35%. Max 5 payouts, then the live review pool. All payout conditions reset after each approved payout.",
-   "max_withdrawal is conditional in the source (\"payout 1: 1000; payouts 2+: 1500\") and is not modelled",
-   "buffer_required is conditional in the source (\"balance must exceed 26100 (initial MLL + $100); cannot withdraw from t\") and is not modelled"
+   "2026-09-20 rules card: payout profit target $500, max loss $2,000, DLL below initial trail NONE, 'LucidScale DLL above initial trail = 60% of peak EOD balance' (not modeled), consistency 40%, 4 mini OR 40 micro, 3 days to payout, 5 payouts to live. (Values read from the 50K card; this size assumed to share the toggle/consistency rules, its own fee/payout numbers NOT captured.)"
   ],
   "verified": false,
-  "retrieved": "2026-07-25",
-  "source_url": "https://support.lucidtrading.com/en/articles/12890069-lucidpro-funded-account | https://support.lucidtrading.com/en/articles/12890092-lucidpro-payouts | https://support.lucidtrading.com/en/articles/12890109-lucidpro-consistency-percentage",
+  "retrieved": "2026-09-20",
+  "source_url": "https://lucidtrading.com/#plans (50K PRO FUNDED RULES card, screenshot 2026-09-20)",
   "breach_source": "UNVERIFIED - Lucid's docs say 'balance' throughout and never 'equity' or 'unrealized'; a help-centre search for 'unrealized' returns zero articles"
  },
  {
@@ -4245,7 +4243,7 @@
   "dll_soft": false,
   "consistency_pct": 40.0,
   "consistency_effect": "blocks_payout",
-  "min_days": 0,
+  "min_days": 3,
   "qualifying_day_min_profit": null,
   "max_contracts": 4,
   "micro_ratio": 10.0,
@@ -4257,13 +4255,11 @@
   "account_cost": 0.0,
   "reset_cost": null,
   "unmodeled_rules": [
-   "Hitting the DLL is a SOFT breach \u2014 trading locks until the next session, account survives. LucidScale DLL never decreases even if the account draws down. No min trading days for payout. Max 5 payouts.",
-   "max_withdrawal is conditional in the source (\"payout 1: 2000; payouts 2+: 2500\") and is not modelled",
-   "daily_loss_limit is conditional in the source (\"1200 fixed while balance < 52100; above it becomes LucidScale = 0.60 *\") and is not modelled"
+   "2026-09-20 rules card: payout profit target $500, max loss $2,000, DLL below initial trail NONE, 'LucidScale DLL above initial trail = 60% of peak EOD balance' (not modeled), consistency 40%, 4 mini OR 40 micro, 3 days to payout, 5 payouts to live."
   ],
-  "verified": false,
-  "retrieved": "2026-07-25",
-  "source_url": "https://support.lucidtrading.com/en/articles/12890069-lucidpro-funded-account | https://support.lucidtrading.com/en/articles/12890122-lucidpro-daily-loss-limit | https://support.lucidtrading.com/en/articles/12890092-lucidpro-payouts",
+  "verified": true,
+  "retrieved": "2026-09-20",
+  "source_url": "https://lucidtrading.com/#plans (50K PRO FUNDED RULES card, screenshot 2026-09-20)",
   "breach_source": "UNVERIFIED - Lucid's docs say 'balance' throughout and never 'equity' or 'unrealized'; a help-centre search for 'unrealized' returns zero articles"
  },
  {
@@ -4282,25 +4278,23 @@
   "dll_soft": false,
   "consistency_pct": 40.0,
   "consistency_effect": "blocks_payout",
-  "min_days": 0,
+  "min_days": 3,
   "qualifying_day_min_profit": null,
   "max_contracts": 6,
   "micro_ratio": 10.0,
   "profit_split": 0.9,
   "buffer_required": 103100.0,
-  "min_payout": 500.0,
+  "min_payout": null,
   "max_withdrawal": null,
   "automation_allowed": true,
   "account_cost": 0.0,
   "reset_cost": null,
   "unmodeled_rules": [
-   "DLL soft breach. No min trading days for payout. Max 5 payouts.",
-   "max_withdrawal is conditional in the source (\"payout 1: 2500; payouts 2+: 3000\") and is not modelled",
-   "daily_loss_limit is conditional in the source (\"1800 fixed while balance < 103100; above it LucidScale = 0.60 * highes\") and is not modelled"
+   "2026-09-20 rules card: payout profit target $500, max loss $2,000, DLL below initial trail NONE, 'LucidScale DLL above initial trail = 60% of peak EOD balance' (not modeled), consistency 40%, 4 mini OR 40 micro, 3 days to payout, 5 payouts to live. (Values read from the 50K card; this size assumed to share the toggle/consistency rules, its own fee/payout numbers NOT captured.)"
   ],
   "verified": false,
-  "retrieved": "2026-07-25",
-  "source_url": "https://support.lucidtrading.com/en/articles/12890069-lucidpro-funded-account | https://support.lucidtrading.com/en/articles/12890092-lucidpro-payouts",
+  "retrieved": "2026-09-20",
+  "source_url": "https://lucidtrading.com/#plans (50K PRO FUNDED RULES card, screenshot 2026-09-20)",
   "breach_source": "UNVERIFIED - Lucid's docs say 'balance' throughout and never 'equity' or 'unrealized'; a help-centre search for 'unrealized' returns zero articles"
  },
  {
@@ -4319,25 +4313,23 @@
   "dll_soft": false,
   "consistency_pct": 40.0,
   "consistency_effect": "blocks_payout",
-  "min_days": 0,
+  "min_days": 3,
   "qualifying_day_min_profit": null,
   "max_contracts": 10,
   "micro_ratio": 10.0,
   "profit_split": 0.9,
   "buffer_required": 154600.0,
-  "min_payout": 500.0,
+  "min_payout": null,
   "max_withdrawal": null,
   "automation_allowed": true,
   "account_cost": 0.0,
   "reset_cost": null,
   "unmodeled_rules": [
-   "DLL soft breach. No min trading days for payout. Max 5 payouts. 150K buffer is 154600, not 154500.",
-   "max_withdrawal is conditional in the source (\"payout 1: 3000; payouts 2+: 3500\") and is not modelled",
-   "daily_loss_limit is conditional in the source (\"2700 fixed while balance < 154600; above it LucidScale = 0.60 * highes\") and is not modelled"
+   "2026-09-20 rules card: payout profit target $500, max loss $2,000, DLL below initial trail NONE, 'LucidScale DLL above initial trail = 60% of peak EOD balance' (not modeled), consistency 40%, 4 mini OR 40 micro, 3 days to payout, 5 payouts to live. (Values read from the 50K card; this size assumed to share the toggle/consistency rules, its own fee/payout numbers NOT captured.)"
   ],
   "verified": false,
-  "retrieved": "2026-07-25",
-  "source_url": "https://support.lucidtrading.com/en/articles/12890069-lucidpro-funded-account | https://support.lucidtrading.com/en/articles/12890092-lucidpro-payouts",
+  "retrieved": "2026-09-20",
+  "source_url": "https://lucidtrading.com/#plans (50K PRO FUNDED RULES card, screenshot 2026-09-20)",
   "breach_source": "UNVERIFIED - Lucid's docs say 'balance' throughout and never 'equity' or 'unrealized'; a help-centre search for 'unrealized' returns zero articles"
  },
  {
@@ -6638,7 +6630,7 @@
   "account_cost": null,
   "reset_cost": null,
   "unmodeled_rules": [
-   "Not purchasable \u2014 discretionary call-up. Size = average of eligible XFAs (>=1 payout) rounded UP to 50/100/150K. At activation 20% of combined XFA balance is tradable (min $10,000 start), 80% held in reserve released in 4 x 25% tranches. Only 1 LFA; all XFAs close on call-up. Automated trading via the ProjectX API is PROHIBITED in the LFA (permitted in sim). Losing the LFA requires passing a new Trading Combine. Shoulder Tap = discretionary call-down to a simulated XFA. Topstep Octagon monthly performance bonus paid into the account.",
+   "Not purchasable — discretionary call-up. Size = average of eligible XFAs (>=1 payout) rounded UP to 50/100/150K. At activation 20% of combined XFA balance is tradable (min $10,000 start), 80% held in reserve released in 4 x 25% tranches. Only 1 LFA; all XFAs close on call-up. Automated trading via the ProjectX API is PROHIBITED in the LFA (permitted in sim). Losing the LFA requires passing a new Trading Combine. Shoulder Tap = discretionary call-down to a simulated XFA. Topstep Octagon monthly performance bonus paid into the account.",
    "max_withdrawal is conditional in the source (\"UNCAPPED in dollars; 50% of the trader's share of Trading Profits unti\") and is not modelled",
    "buffer_required is conditional in the source (\"payouts may only be taken from the unlocked balance, never from the re\") and is not modelled",
    "max_contracts is conditional in the source (\"5 at start; stays at account-size max until Tier 4 ($100K profit), the\") and is not modelled"
