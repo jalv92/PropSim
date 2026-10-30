@@ -1082,6 +1082,12 @@ class Trade:
     # measured.
     intra_mdd: float | None = None
 
+    # Exact source indices for research path audits. Datetime rounds 100 ns tape
+    # timestamps to microseconds, so recovering an index from it is ambiguous.
+    # Optional defaults preserve callers constructing trades from external fills.
+    entry_tick_index: int | None = None
+    exit_tick_index: int | None = None
+
     @property
     def date(self):
         return self.entry_time.date().isoformat()
@@ -1095,12 +1101,20 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
             max_gap_s=MAX_GAP_S, day=None, be_trigger=None, contracts=1,
             be_offset_ticks=0.0, day_target=0.0, day_loss=0.0,
             gov_day=None, flatten_hhmm=0, flatten_offset_s=0,
-            on_bar_close=None, bars=None, params=None) -> list[Trade]:
+            on_bar_close=None, bars=None, params=None,
+            target_trade_through=False, fast_static=False) -> list[Trade]:
     """Walk ticks from each entry to its exit. One position at a time.
 
     Bounded forward scans, deliberately: an unbounded per-trade scan to the end
     of the array measured 329s against 2.7s for a plain loop -- 120x SLOWER
     while looking vectorised.
+
+    `target_trade_through=True` requires a print strictly beyond the target,
+    while the fill remains at the target less exit slippage. Default False
+    preserves existing callers. Use True for conservative limit-target research.
+    `fast_static=True` vectorizes the bounded scan for static brackets only;
+    management, breakeven and governors retain the scalar path. Fill priority,
+    gap handling, excursions and output accounting are otherwise identical.
 
     `limit_px` models a RESTING LIMIT order instead of a market order: the fill
     is the limit price, not the price of the tick that reached it. A retrace
@@ -1283,7 +1297,33 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
         exit_i, exit_px, why = None, None, (
             "flatten" if flattened else
             ("close" if stop_end == session_end else "timeout"))
-        for i in range(i0 + 1, min(stop_end, n)):
+        scan_start = i0 + 1
+        if fast_static and not governed and be is None and b_start is None:
+            end = min(stop_end, n)
+            prices = px[scan_start:end].astype(np.float64, copy=False)
+            gaps = ts[scan_start:end] - ts[i0:end - 1] > gap_limit
+            stops = prices <= st if d > 0 else prices >= st
+            targets = ((prices > tg) if d > 0 else (prices < tg)) if target_trade_through else (
+                (prices >= tg) if d > 0 else (prices <= tg))
+            hits = np.flatnonzero(gaps | stops | targets)
+            used = len(prices)
+            if len(hits):
+                j = int(hits[0]); exit_i = scan_start + j
+                if gaps[j]:
+                    exit_i -= 1; exit_px = float(px[exit_i]); why = "gap"; used = j
+                elif stops[j]:
+                    exit_px = min(st, float(prices[j])) if d > 0 else max(st, float(prices[j]))
+                    why = "stop"; used = j + 1
+                else:
+                    exit_px = tg; why = "target"; used = j + 1
+            path = prices[:used]
+            if len(path):
+                lo = min(fill, float(path.min())); hi = max(fill, float(path.max()))
+                drops = (np.maximum.accumulate(np.maximum(path, fill)) - path) if d > 0 else (
+                    path - np.minimum.accumulate(np.minimum(path, fill)))
+                mdd = float(drops.max())
+            scan_start = end
+        for i in range(scan_start, min(stop_end, n)):
             # A HOLE IN THE TAPE IS NOT A PRICE MOVE. This contract's data has
             # missing hours -- 2026-07-17 jumps 3,538 seconds in one step, and a
             # second hole of 377 seconds moved price 98 points. Resolving a stop
@@ -1336,7 +1376,8 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
             if be is not None and (p >= be if d > 0 else p <= be):
                 st, be, moved = fill + d * be_offset_ticks * costs.tick_size, None, True
             hit_stop = (p <= st) if d > 0 else (p >= st)
-            hit_targ = (p >= tg) if d > 0 else (p <= tg)
+            hit_targ = ((p > tg) if d > 0 else (p < tg)) if target_trade_through else (
+                (p >= tg) if d > 0 else (p <= tg))
             if hit_stop:                          # stop wins a tie, on purpose
                 # Fill at the WORSE of the stop level and the price that breached
                 # it. A stop is a market order: when price jumps straight through
@@ -1373,7 +1414,8 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
             pnl=pnl,
             mae=min((adverse - fill) * d * costs.point_value * nc, 0.0),
             mfe=max((favorable - fill) * d * costs.point_value * nc, 0.0),
-            reason=why, intra_mdd=mdd * costs.point_value * nc))
+            reason=why, intra_mdd=mdd * costs.point_value * nc,
+            entry_tick_index=i0, exit_tick_index=exit_i))
         free_at = ts[exit_i] + cool
         if governed:
             day_pnl += pnl
