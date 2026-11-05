@@ -1102,7 +1102,8 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
             be_offset_ticks=0.0, day_target=0.0, day_loss=0.0,
             gov_day=None, flatten_hhmm=0, flatten_offset_s=0,
             on_bar_close=None, bars=None, params=None,
-            target_trade_through=False, fast_static=False) -> list[Trade]:
+            target_trade_through=False, fast_static=False,
+            timeout_at_or_after=False) -> list[Trade]:
     """Walk ticks from each entry to its exit. One position at a time.
 
     Bounded forward scans, deliberately: an unbounded per-trade scan to the end
@@ -1115,6 +1116,11 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
     `fast_static=True` vectorizes the bounded scan for static brackets only;
     management, breakeven and governors retain the scalar path. Fill priority,
     gap handling, excursions and output accounting are otherwise identical.
+
+    `timeout_at_or_after=True` books a timeout exit on the FIRST print at or
+    after entry + timeout (a scheduled market order sent at the deadline, filled
+    at the next observation), instead of the last print before it. Default
+    False preserves existing callers. (BookModel, 2026-11-05.)
 
     `limit_px` models a RESTING LIMIT order instead of a market order: the fill
     is the limit price, not the price of the tick that reached it. A retrace
@@ -1232,7 +1238,9 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
             continue
         if (fill >= tg if d > 0 else fill <= tg):
             continue
-        stop_end = min(int(np.searchsorted(ts, ts[i0] + horizon, "right")),
+        stop_end = min(int(np.searchsorted(ts, ts[i0] + horizon,
+                                           "left" if timeout_at_or_after else "right"))
+                       + (1 if timeout_at_or_after else 0),
                        session_end)
         # `flatten_hhmm` further bounds the exit to the first tick of THIS
         # session at or after the cut, and relabels the reason "flatten" when
