@@ -174,9 +174,22 @@ def compare_on_tape(contract):
     if contract is None:
         raise SystemExit("no ticks prepared on this machine: python3 tape.py --build 'NQ 09-26'")
     plugins.register_all()
-    total, lib = 0, kernel.LIB
-    for name in engine.LIBRARY:
-        ctx = engine.prepare(contract, 300, strategy=name)
+    total, spent, lib, ctx = 0, [0.0, 0.0], kernel.LIB, None
+    # Most of a backtest is the strategy finding its entries, the same work on either
+    # loop, so the time inside `resolve` is counted apart.
+    resolve, loop = engine.resolve, [0.0, 0.0]
+    def timed(*a, **k):
+        t0 = time.perf_counter()
+        out = resolve(*a, **k)
+        loop[kernel.LIB is not None] += time.perf_counter() - t0
+        return out
+    engine.resolve = timed
+    # There are only two tapes, regular hours and the full session. Grouped, so each
+    # is prepared once and only one is held at a time.
+    for name in sorted(engine.LIBRARY, key=lambda s: bool(engine.LIBRARY[s].full_session)):
+        if ctx is None or ctx["rth_only"] == bool(engine.LIBRARY[name].full_session):
+            ctx = None
+            ctx = engine.prepare(contract, 300, strategy=name)
         trades, secs = [], []
         for kernel.LIB in (None, lib):
             t0 = time.perf_counter()
@@ -186,9 +199,12 @@ def compare_on_tape(contract):
             assert repr(a) == repr(b), f"{name}\n  python   {a}\n  compiled {b}"
         assert len(trades[0]) == len(trades[1]), (name, len(trades[0]), len(trades[1]))
         total += len(trades[0])
+        spent = [a + b for a, b in zip(spent, secs)]
         print(f"{name:<20}{len(trades[0]):>7,} trades identical   python {secs[0]:7.3f}s   "
               f"compiled {secs[1]:7.3f}s   {secs[0] / secs[1]:5.1f}x")
-    print(f"kernel OK on {contract}: {total:,} trades identical in both loops")
+    print(f"kernel OK on {contract}: {total:,} trades identical in both loops, "
+          f"python {spent[0]:.1f}s, compiled {spent[1]:.1f}s; inside resolve "
+          f"python {loop[0]:.2f}s, compiled {loop[1]:.2f}s ({loop[0] / loop[1]:.0f}x)")
 
 
 def main():
