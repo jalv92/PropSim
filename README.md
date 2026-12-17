@@ -412,6 +412,8 @@ python3 prop_rules.py             # self-check the rule table (148 sets, 5 firms
 python3 prop_rules.py --update    # refresh rules from this repo
 python3 sim.py --selfcheck        # gambler's ruin, drawdown + chaining regressions
 python3 engine.py --selfcheck     # lookahead, timeframe, slippage, fill invariants
+python3 test_kernel.py            # the compiled tick loop against the Python one, bit for bit
+python3 test_kernel.py --tape     # the same on your own ticks and strategies, with timings
 python3 tape.py --selfcheck       # tick ordering, RTH filter, bar integrity
 python3 ledger.py --selfcheck     # hash chain, trial counting, noise baseline
 python3 ntimport.py --selfcheck   # add-on format round-trip, fidelity, dedup
@@ -430,6 +432,21 @@ smoke test. `engine.py --selfcheck` asserts that a stop-out can never be
 profitable — it once booked +$17,635 because a strategy measured its stop from a
 signal level while the engine filled at a later tick.
 
+### The compiled tick loop
+
+The loop that walks every print from an entry to its exit exists twice: in Python
+inside `engine.resolve`, and in Rust in `kernel/src/lib.rs`. The Rust one runs
+wherever `kernel/bin` has a file for the machine (Windows x64, Linux x64, macOS);
+anywhere else the Python one does the same work, slower. `python3 kernel.py` says
+which one you have.
+
+Both give the same trades to the last bit, and `test_kernel.py` fails on any
+difference. So a rule changed in one has to be changed in the other, followed by
+`python3 kernel.py --build` (needs [Rust](https://rustup.rs)). The committed files
+come from the `kernel` workflow in this repository, which builds them and tests them
+on all three systems. A pull request that changes `kernel/bin` is not accepted: send
+the change to `lib.rs` and the files are rebuilt here.
+
 | file | what it owns |
 |---|---|
 | `prop_rules.py/.json` | the rule table, sourced and dated; `research/` holds provenance per firm |
@@ -438,6 +455,7 @@ signal level while the engine filled at a later tick.
 | `ntdata.py` | finding and inventorying the NinjaTrader folder |
 | `ncd_parse.py`, `tape.py` | decoding `.ncd` ticks and the columnar cache |
 | `engine.py` | the backtest engine and strategy library |
+| `kernel.py`, `kernel/` | the engine's tick loop in Rust, and the compiled files for Windows, Linux and macOS |
 | `slippage.py` | spread and tick-gap measurement |
 | `ntimport.py` | importing runs captured by the NinjaScript add-on |
 | `optimize.py` | parameter sweeps and the pre-registered gate |

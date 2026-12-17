@@ -39,6 +39,7 @@ from dataclasses import dataclass, field, replace
 
 import numpy as np
 
+import kernel
 import tape as tp
 
 TICK_SIZE = 0.25            # NQ. Only the `Costs` defaults and the plugin
@@ -1096,6 +1097,41 @@ class Trade:
 MAX_GAP_S = 120.0           # a longer silence inside a session is missing data
 
 
+def _reprice(on_bar_close, bars, nb, entry_b, d, fill, st, tg, params, print_px):
+    """Ask a bar-close manager for its bracket. Returns the (stop, target) it gets.
+
+    One copy, for the Python tick loop and for the compiled one: what the engine
+    refuses a strategy cannot depend on which loop is running.
+    """
+    # THE MANAGER SEES CLOSED BARS AND NOTHING ELSE. It is handed a
+    # VIEW ending at the bar that just closed, so "it cannot look
+    # ahead" is a property of the object rather than a rule someone
+    # has to keep remembering. It runs before this tick's high, low
+    # and exit tests: NinjaTrader reprices at the close and its new
+    # orders are resting before the next print, and a manager that
+    # got to see the tick it acts on would be reading a price the
+    # real one has not been shown yet.
+    r = on_bar_close({key: v[:nb] for key, v in bars.items()},
+                     entry_b, d, fill, st, tg, params)
+    if r is None:
+        return st, tg
+    ns, nt = float(r[0]), float(r[1])
+    # A STOP MAY ONLY EVER TIGHTEN. This is the engine's rule and
+    # not the strategy's: a manager that loosens a stop is
+    # printing an escape the market never offered, and the
+    # cheapest place to make that impossible is here, once, for
+    # every strategy that will ever use this hook.
+    st = max(st, ns) if d > 0 else min(st, ns)
+    # AND A TARGET MAY NOT LAND THROUGH THE MARKET. A limit moved
+    # past the current print is marketable: it fills AT the
+    # market, not at the level it was written on. Clamping to
+    # the print is exactly what a real cancel-replace gets -- and it
+    # makes the exit tests book that fill on this same
+    # tick, which is the honest outcome rather than a free one.
+    tg = max(nt, print_px) if d > 0 else min(nt, print_px)
+    return st, tg
+
+
 def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
             cooldown_min=0.0, timeout_min=240.0, limit_px=None,
             max_gap_s=MAX_GAP_S, day=None, be_trigger=None, contracts=1,
@@ -1116,6 +1152,8 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
     `fast_static=True` vectorizes the bounded scan for static brackets only;
     management, breakeven and governors retain the scalar path. Fill priority,
     gap handling, excursions and output accounting are otherwise identical.
+    It only matters where the compiled loop (kernel.py) is missing: that one is
+    faster than both and takes every case.
 
     `timeout_at_or_after=True` books a timeout exit on the FIRST print at or
     after entry + timeout (a scheduled market order sent at the deadline, filled
@@ -1186,7 +1224,7 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
     cool = cooldown_min * 60 * tp.TPS
     horizon = int(timeout_min * 60 * tp.TPS)
     free_at = -1
-    slip = costs.slippage_ticks * costs.tick_size
+    slip = float(costs.slippage_ticks * costs.tick_size)
 
     # EVERY POSITION IS FLAT AT THE SESSION CLOSE, and this is not a preference.
     # The tape is RTH-filtered, so 16:00 of one day sits immediately next to 09:30
@@ -1209,9 +1247,13 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
     gov_d, day_pnl, locked = None, 0.0, False
     # A function of the tape, so it is read once here rather than per trade.
     b_start = None if (on_bar_close is None or bars is None) else bars["start"]
+    compiled = kernel.scanner(ts, px)       # None: the Python loop below does the work
 
     for k in range(len(entry_idx)):
         i0 = int(entry_idx[k])
+        if i0 < 0:
+            # numpy would read it as "from the end" and fill a tick nobody chose.
+            raise ValueError(f"entry {k} has a negative tick index: {i0}")
         if i0 >= n or ts[i0] < free_at:
             continue
         if governed:
@@ -1287,6 +1329,7 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
         be = None if be_trigger is None else float(be_trigger[k])
         if be is not None and (be <= fill if d > 0 else be >= fill):
             be = None               # a trigger the entry is already past is not one
+        be_stop = 0.0 if be is None else float(fill + d * be_offset_ticks * costs.tick_size)
         moved = False
         # `bars["start"]` is the tick index each bar OPENS at, so it is also the
         # first index at which the PREVIOUS bar is closed. Resolving the next
@@ -1306,7 +1349,34 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
             "flatten" if flattened else
             ("close" if stop_end == session_end else "timeout"))
         scan_start = i0 + 1
-        if fast_static and not governed and be is None and b_start is None:
+        if compiled is not None:
+            # THE PYTHON LOOP BELOW IS THE REFERENCE AND THIS IS ITS COPY, in Rust
+            # (kernel/src/lib.rs), about a hundred times faster per tick. Same
+            # tests in the same order on the same numbers, so the trades are
+            # identical to the last bit -- `test_kernel.py` holds both to it. A
+            # rule changed in one has to change in the other.
+            s = kernel.Scan(
+                n=n, end=min(stop_end, n), gap_limit=min(gap_limit, kernel.INT64_MAX),
+                next_open=next_open, direction=d, fill=fill,
+                be=be or 0.0, armed=be is not None, be_stop=be_stop,
+                target_through=bool(target_trade_through), governed=bool(governed),
+                day_pnl=day_pnl, day_target=day_target, day_loss=day_loss,
+                point_value=costs.point_value, contracts=nc,
+                i=scan_start, stop=st, target=tg, lo=lo, hi=hi, mdd=mdd)
+            code = compiled(s)
+            while code == kernel.BAR:       # a bar closed: the strategy speaks, then it goes on
+                s.stop, s.target = _reprice(on_bar_close, bars, nb, entry_b, d, fill,
+                                            s.stop, s.target, params, float(px[s.i]))
+                nb += 1
+                s.next_open = int(b_start[nb]) if nb < len(b_start) else -1
+                code = compiled(s)
+            lo, hi, mdd, moved = s.lo, s.hi, s.mdd, bool(s.moved)
+            if code != kernel.RAN_OUT:
+                exit_i, exit_px, why = s.exit_i, s.exit_px, kernel.REASONS[code]
+                if why == "stop" and moved:
+                    why = "be"
+            scan_start = n                  # nothing left for the loops below
+        elif fast_static and not governed and be is None and b_start is None:
             end = min(stop_end, n)
             prices = px[scan_start:end].astype(np.float64, copy=False)
             gaps = ts[scan_start:end] - ts[i0:end - 1] > gap_limit
@@ -1343,31 +1413,8 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
                 exit_i, exit_px, why = i - 1, float(px[i - 1]), "gap"
                 break
             if i == next_open:
-                # THE MANAGER SEES CLOSED BARS AND NOTHING ELSE. It is handed a
-                # VIEW ending at the bar that just closed, so "it cannot look
-                # ahead" is a property of the object rather than a rule someone
-                # has to keep remembering. It runs before this tick's high, low
-                # and exit tests: NinjaTrader reprices at the close and its new
-                # orders are resting before the next print, and a manager that
-                # got to see the tick it acts on would be reading a price the
-                # real one has not been shown yet.
-                r = on_bar_close({key: v[:nb] for key, v in bars.items()},
-                                 entry_b, d, fill, st, tg, params)
-                if r is not None:
-                    ns, nt = float(r[0]), float(r[1])
-                    # A STOP MAY ONLY EVER TIGHTEN. This is the engine's rule and
-                    # not the strategy's: a manager that loosens a stop is
-                    # printing an escape the market never offered, and the
-                    # cheapest place to make that impossible is here, once, for
-                    # every strategy that will ever use this hook.
-                    st = max(st, ns) if d > 0 else min(st, ns)
-                    # AND A TARGET MAY NOT LAND THROUGH THE MARKET. A limit moved
-                    # past the current print is marketable: it fills AT the
-                    # market, not at the level it was written on. Clamping to
-                    # px[i] is exactly what a real cancel-replace gets -- and it
-                    # makes the exit tests below book that fill on this same
-                    # tick, which is the honest outcome rather than a free one.
-                    tg = max(nt, float(px[i])) if d > 0 else min(nt, float(px[i]))
+                st, tg = _reprice(on_bar_close, bars, nb, entry_b, d, fill, st, tg,
+                                  params, float(px[i]))
                 nb += 1
                 next_open = int(b_start[nb]) if nb < len(b_start) else -1
             p = float(px[i])
@@ -1382,7 +1429,7 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
             # trigger the old stop is far behind and cannot fire, and the target
             # -- if this same tick reached it too -- still wins below.
             if be is not None and (p >= be if d > 0 else p <= be):
-                st, be, moved = fill + d * be_offset_ticks * costs.tick_size, None, True
+                st, be, moved = be_stop, None, True
             hit_stop = (p <= st) if d > 0 else (p >= st)
             hit_targ = ((p > tg) if d > 0 else (p < tg)) if target_trade_through else (
                 (p >= tg) if d > 0 else (p <= tg))

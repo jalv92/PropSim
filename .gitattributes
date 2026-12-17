@@ -1,0 +1,3 @@
+# The kernel checks that it was built from this exact source (test_kernel.py).
+kernel/src/lib.rs text eol=lf
+kernel/bin/* binary
