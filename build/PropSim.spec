@@ -40,6 +40,8 @@ a = Analysis(
         # numpy is required; these are not, and each drags in tens of MB
         "matplotlib", "tkinter", "PIL", "pandas", "scipy", "pytest",
         "IPython", "notebook", "setuptools", "pip",
+        # and PyInstaller stops when it finds two Qt bindings installed
+        "PyQt5", "PyQt6", "torch",
     ],
     noarchive=False,
 )
