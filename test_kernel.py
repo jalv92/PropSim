@@ -54,6 +54,7 @@ def random_case(rng):
     walk = rng.integers(-2, 3, n)
     walk[rng.random(n) < 0.01] *= int(rng.integers(5, 40))      # price jumps through levels
     px = ((base + np.cumsum(walk)) * tick).astype(rng.choice([np.float32, np.float64]))
+    px[(px == 0) & (rng.random(n) < 0.5)] = -0.0                # equal to 0.0, and still not the same float
     tape = dict(ts=ts, px=px, vol=np.ones(n, np.int32), side=np.zeros(n, np.int8))
 
     m = int(rng.integers(1, 20))
