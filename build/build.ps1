@@ -33,7 +33,7 @@ $iscc = @(
 ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 
 if (-not $iscc) {
-  Write-Warning "Inno Setup 6 not found — the executable is built, the installer is not."
+  Write-Warning "Inno Setup 6 not found: the executable is built, the installer is not."
   Write-Warning "Get it from https://jrsoftware.org/isdl.php and re-run."
   exit 0
 }
