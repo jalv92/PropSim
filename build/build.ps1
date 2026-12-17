@@ -13,6 +13,9 @@ Write-Host "==> checking the rule table before packaging it" -ForegroundColor Cy
 # user makes funding decisions on.
 python prop_rules.py
 python sim.py --selfcheck
+# And the compiled tick loop has to give the same trades as the Python one.
+python test_kernel.py
+if ($LASTEXITCODE -ne 0) { throw "the compiled tick loop does not match the Python one" }
 
 Write-Host "==> PyInstaller" -ForegroundColor Cyan
 python -m PyInstaller --noconfirm --clean build\PropSim.spec

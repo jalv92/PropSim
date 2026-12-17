@@ -217,6 +217,10 @@ Three inputs define a run, and all three change the answer:
   session means hourly files are missing; the position is closed at the last real
   tick and the run reports the hole rather than booking an invented fill.
 
+The loop that applies these rules is compiled (`kernel/`, in Rust), with the Python
+version in `engine.py` as its reference and its fallback. Both give identical trades;
+`test_kernel.py` is what proves it.
+
 `measure from my tape` runs `slippage.py`: it reads the bid and ask carried at
 every print, **regular trading hours only**, and reports a *floor* (half the
 median spread — no execution beats it) and a *stress* value (the p90 half-spread

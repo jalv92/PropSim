@@ -16,7 +16,10 @@ ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
 a = Analysis(
     [os.path.join(ROOT, "dashboard.py")],
     pathex=[ROOT],
-    binaries=[],
+    # The compiled tick loop. A build without it would still give the right trades,
+    # only slowly, and nobody would notice -- so a missing file stops the build.
+    binaries=[(os.path.join(ROOT, "kernel", "bin", "propsim_kernel-windows-x64.dll"),
+               os.path.join("kernel", "bin"))],
     datas=[
         (os.path.join(ROOT, "prop_rules.json"), "."),
         (os.path.join(ROOT, "account_patterns.json"), "."),
@@ -25,7 +28,7 @@ a = Analysis(
         (os.path.join(ROOT, "nt8gen"), "nt8gen"),
     ],
     hiddenimports=["nttrades", "ntdata", "ncd_parse", "prop_rules", "sim",
-                   "tape", "engine", "optimize", "plugins", "ledger", "ntimport",
+                   "tape", "engine", "kernel", "optimize", "plugins", "ledger", "ntimport",
                    "slippage", "nt8gen", "aiauthor",
                    # The AI author's SDK. Bundled so the tab works in the packaged
                    # build; aiauthor imports it lazily, so a build without it

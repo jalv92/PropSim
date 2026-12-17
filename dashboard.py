@@ -48,6 +48,7 @@ import slippage
 import tape as tp
 import continuous
 import engine
+import kernel
 import report
 import branding
 
@@ -1374,6 +1375,7 @@ def main():
     url = f"http://127.0.0.1:{port}"
     srv = Server(("127.0.0.1", port), Handler)
     print(f"PropSim on {url}   (ctrl-c to stop)")
+    print(f"backtests run on the {kernel.STATUS}")
     # A windowed build has no console, so the browser IS the UI: open it unless
     # explicitly told not to.
     if (args.open or FROZEN) and not args.no_open:

@@ -15,6 +15,9 @@ dist_installer/
 !nt8/dist/PropSimExport.zip
 __pycache__/
 *.pyc
+# scratch work, and cargo's own build folder (the finished kernels in kernel/bin ARE committed)
+tmp/
+kernel/target/
 # the user's own settings and downloaded rules live outside the repo anyway
 .prop-sim/
 
