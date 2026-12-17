@@ -22,6 +22,7 @@ VERSION = 1                     # same number as in lib.rs: the layout and codes
 ROOT = Path(getattr(sys, "_MEIPASS", None) or Path(__file__).resolve().parent)
 SOURCE = ROOT / "kernel" / "src" / "lib.rs"
 
+INT64_MAX = 2 ** 63 - 1
 RAN_OUT, BAR = 0, 5
 REASONS = {1: "gap", 2: "stop", 3: "target", 4: "governor"}
 
@@ -51,7 +52,7 @@ def library_path() -> Path | None:
 
 
 def _load():
-    """(library, status line). Any problem means the Python loop, never a crash."""
+    """(library, status line). A file that does not load means the Python loop."""
     path = library_path()
     if path is None or not path.exists():
         return None, "Python loop (no compiled kernel for this machine)"
@@ -71,7 +72,9 @@ def _load():
     return lib, f"compiled loop ({path.name})"
 
 
-LIB, STATUS = _load()
+# Not while building: Windows refuses to replace a library that is loaded.
+BUILDING = __name__ == "__main__" and "--build" in sys.argv
+LIB, STATUS = (None, "building") if BUILDING else _load()
 
 
 def scanner(ts, px):
@@ -118,7 +121,7 @@ def build() -> Path:
         raise SystemExit("Rust is missing. Install it from https://rustup.rs and run this again.")
     crate, target = ROOT / "kernel", ROOT / "kernel" / "target"
     out.parent.mkdir(exist_ok=True)
-    tmp = out.with_suffix(".new")           # swapped in whole: a running PropSim may have the old one open
+    tmp = out.with_suffix(".new")           # swapped in whole, never half written
     if platform.system() == "Darwin":
         cpus = ("aarch64-apple-darwin", "x86_64-apple-darwin")
         for cpu in cpus:
@@ -129,12 +132,17 @@ def build() -> Path:
         subprocess.run([cargo, "build", "--release", "--locked"], cwd=crate, check=True)
         built = "propsim_kernel.dll" if platform.system() == "Windows" else "libpropsim_kernel.so"
         shutil.copyfile(target / "release" / built, tmp)
-    tmp.replace(out)
+    try:
+        tmp.replace(out)
+    except PermissionError:
+        raise SystemExit(f"{out.name} is in use. Close PropSim and run this again.")
+    # Asked of a new process: this one must not load it, and an old copy could linger.
+    subprocess.run([sys.executable, str(Path(__file__).resolve())], check=True)
     return out
 
 
 if __name__ == "__main__":
-    if "--build" in sys.argv:
+    if BUILDING:
         print("built", build())
-        LIB, STATUS = _load()
-    print(STATUS)
+    else:
+        print(STATUS)

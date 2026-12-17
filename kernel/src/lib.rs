@@ -91,7 +91,9 @@ fn scan<T: Copy + Into<f64>>(ts: &[i64], px: &[T], s: &mut Scan) -> i64 {
         }
         if if up { p <= s.stop } else { p >= s.stop } {
             s.exit_i = i as i64;
-            s.exit_px = if up { s.stop.min(p) } else { s.stop.max(p) };
+            // Python's min() and max(): on a tie the stop wins, even 0.0 against -0.0.
+            let beyond = if up { p < s.stop } else { p > s.stop };
+            s.exit_px = if beyond { p } else { s.stop };
             return STOP;
         }
         let reached = match (s.target_through != 0, up) {

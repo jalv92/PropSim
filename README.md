@@ -442,7 +442,9 @@ which one you have.
 Both give the same trades to the last bit, and `test_kernel.py` fails on any
 difference. So a rule changed in one has to be changed in the other, followed by
 `python3 kernel.py --build` (needs [Rust](https://rustup.rs)). The committed files
-come from the `kernel` workflow, which builds and tests them on all three systems.
+come from the `kernel` workflow in this repository, which builds them and tests them
+on all three systems. A pull request that changes `kernel/bin` is not accepted: send
+the change to `lib.rs` and the files are rebuilt here.
 
 | file | what it owns |
 |---|---|

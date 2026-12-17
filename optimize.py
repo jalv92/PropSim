@@ -284,7 +284,8 @@ def _map_shared(share: dict) -> dict:
     `np.asarray` AROUND EVERY MAPPING, AND IT IS NOT DECORATION. It returns a
     base-class VIEW of the same buffer -- no copy, not one byte more resident,
     `shares_memory` is True -- but it drops the `np.memmap` subclass, and the
-    subclass is what the fill loop pays for. `resolve` reads `ts[i]` and `px[i]`
+    subclass is what the Python fill loop pays for (the one that runs where
+    kernel.py has no compiled file). It reads `ts[i]` and `px[i]`
     one scalar at a time, a few hundred thousand times per combination, and
     every one of those reads on a memmap goes through the subclass's array
     machinery instead of straight into the buffer. Measured on 300k reads:

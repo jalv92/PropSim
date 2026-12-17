@@ -1,17 +1,31 @@
-# Compiles the tick loop for the three systems PropSim runs on, and proves on each
-# one that it gives the same trades as the Python loop. The files it uploads are
-# the ones committed in kernel/bin.
+# Proves, on each system PropSim runs on, that the compiled tick loop gives the
+# same trades as the Python one.
+#   committed: the files in kernel/bin, the ones people actually run.
+#   build:     fresh ones from kernel/src. After a change to lib.rs, "committed"
+#              stays red until the files this job uploads replace the old ones.
 name: kernel
 on:
   push:
-    paths: [".github/workflows/kernel.yml", ".gitattributes", "kernel/**", "kernel.py", "engine.py", "tape.py", "test_kernel.py"]
+    paths: &files [".github/workflows/kernel.yml", ".gitattributes", "kernel/**", "kernel.py", "engine.py", "tape.py", "test_kernel.py"]
   pull_request:
-    paths: [".github/workflows/kernel.yml", ".gitattributes", "kernel/**", "kernel.py", "engine.py", "tape.py", "test_kernel.py"]
+    paths: *files
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  kernel:
+  committed:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: python -m pip install numpy
+      - run: python test_kernel.py --cases 20000
+  build:
     strategy:
       fail-fast: false
       matrix:
@@ -26,18 +40,15 @@ jobs:
       - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - run: python -m pip install numpy
-      - name: Test the committed binary
-        if: hashFiles(format('kernel/bin/{0}', matrix.file)) != ''
-        run: python test_kernel.py --cases 20000
-      - name: Build from source
-        run: |
-          rustup toolchain install 1.100.1 --profile minimal
-          rustup default 1.100.1
-          rustup target add aarch64-apple-darwin x86_64-apple-darwin
-          python kernel.py --build
-      - name: Test the new binary
-        run: python test_kernel.py --cases 20000 --seed 2
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - run: rustup default 1.100.1
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+        if: runner.os == 'macOS'
+      - run: python kernel.py --build
+      - run: python test_kernel.py --cases 20000 --seed 2
+      # Never from a pull request: that file would be built from someone else's code.
       - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request'
         with:
           name: ${{ matrix.file }}
           path: kernel/bin/${{ matrix.file }}

@@ -1152,6 +1152,8 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
     `fast_static=True` vectorizes the bounded scan for static brackets only;
     management, breakeven and governors retain the scalar path. Fill priority,
     gap handling, excursions and output accounting are otherwise identical.
+    It only matters where the compiled loop (kernel.py) is missing: that one is
+    faster than both and takes every case.
 
     `timeout_at_or_after=True` books a timeout exit on the FIRST print at or
     after entry + timeout (a scheduled market order sent at the deadline, filled
@@ -1222,7 +1224,7 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
     cool = cooldown_min * 60 * tp.TPS
     horizon = int(timeout_min * 60 * tp.TPS)
     free_at = -1
-    slip = costs.slippage_ticks * costs.tick_size
+    slip = float(costs.slippage_ticks * costs.tick_size)
 
     # EVERY POSITION IS FLAT AT THE SESSION CLOSE, and this is not a preference.
     # The tape is RTH-filtered, so 16:00 of one day sits immediately next to 09:30
@@ -1249,6 +1251,9 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
 
     for k in range(len(entry_idx)):
         i0 = int(entry_idx[k])
+        if i0 < 0:
+            # numpy would read it as "from the end" and fill a tick nobody chose.
+            raise ValueError(f"entry {k} has a negative tick index: {i0}")
         if i0 >= n or ts[i0] < free_at:
             continue
         if governed:
@@ -1324,6 +1329,7 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
         be = None if be_trigger is None else float(be_trigger[k])
         if be is not None and (be <= fill if d > 0 else be >= fill):
             be = None               # a trigger the entry is already past is not one
+        be_stop = 0.0 if be is None else float(fill + d * be_offset_ticks * costs.tick_size)
         moved = False
         # `bars["start"]` is the tick index each bar OPENS at, so it is also the
         # first index at which the PREVIOUS bar is closed. Resolving the next
@@ -1350,10 +1356,10 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
             # identical to the last bit -- `test_kernel.py` holds both to it. A
             # rule changed in one has to change in the other.
             s = kernel.Scan(
-                n=n, end=min(stop_end, n), gap_limit=gap_limit, next_open=next_open,
-                direction=d, fill=fill, be=be or 0.0, armed=be is not None,
-                be_stop=fill + d * be_offset_ticks * costs.tick_size,
-                target_through=target_trade_through, governed=governed,
+                n=n, end=min(stop_end, n), gap_limit=min(gap_limit, kernel.INT64_MAX),
+                next_open=next_open, direction=d, fill=fill,
+                be=be or 0.0, armed=be is not None, be_stop=be_stop,
+                target_through=bool(target_trade_through), governed=bool(governed),
                 day_pnl=day_pnl, day_target=day_target, day_loss=day_loss,
                 point_value=costs.point_value, contracts=nc,
                 i=scan_start, stop=st, target=tg, lo=lo, hi=hi, mdd=mdd)
@@ -1423,7 +1429,7 @@ def resolve(tape, entry_idx, direc, stop, target, costs: Costs,
             # trigger the old stop is far behind and cannot fire, and the target
             # -- if this same tick reached it too -- still wins below.
             if be is not None and (p >= be if d > 0 else p <= be):
-                st, be, moved = fill + d * be_offset_ticks * costs.tick_size, None, True
+                st, be, moved = be_stop, None, True
             hit_stop = (p <= st) if d > 0 else (p >= st)
             hit_targ = ((p > tg) if d > 0 else (p < tg)) if target_trade_through else (
                 (p >= tg) if d > 0 else (p <= tg))
