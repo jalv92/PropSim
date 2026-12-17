@@ -413,6 +413,7 @@ python3 prop_rules.py --update    # refresh rules from this repo
 python3 sim.py --selfcheck        # gambler's ruin, drawdown + chaining regressions
 python3 engine.py --selfcheck     # lookahead, timeframe, slippage, fill invariants
 python3 test_kernel.py            # the compiled tick loop against the Python one, bit for bit
+python3 test_kernel.py --tape     # the same on your own ticks and strategies, with timings
 python3 tape.py --selfcheck       # tick ordering, RTH filter, bar integrity
 python3 ledger.py --selfcheck     # hash chain, trial counting, noise baseline
 python3 ntimport.py --selfcheck   # add-on format round-trip, fidelity, dedup

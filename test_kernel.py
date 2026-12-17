@@ -3,6 +3,7 @@
 
     python3 test_kernel.py                  # 4,000 random cases, a few seconds
     python3 test_kernel.py --cases 100000
+    python3 test_kernel.py --tape           # your own ticks and strategies instead
 
 `engine.resolve` runs every case twice, once on each loop, and the two trade
 lists have to match in every field, to the last bit and down to the type. There
@@ -14,6 +15,7 @@ from __future__ import annotations
 import argparse
 import collections
 import datetime as dt
+import time
 
 import numpy as np
 
@@ -165,13 +167,41 @@ def test_the_binary_was_built_from_this_source():
         "kernel/src/lib.rs changed after this binary was built -- run: python3 kernel.py --build"
 
 
+def compare_on_tape(contract):
+    """Every strategy on this machine, yours included, on real ticks and on both loops."""
+    import plugins
+    contract = contract or tp.sample_contract()
+    if contract is None:
+        raise SystemExit("no ticks prepared on this machine: python3 tape.py --build 'NQ 09-26'")
+    plugins.register_all()
+    total, lib = 0, kernel.LIB
+    for name in engine.LIBRARY:
+        ctx = engine.prepare(contract, 300, strategy=name)
+        trades, secs = [], []
+        for kernel.LIB in (None, lib):
+            t0 = time.perf_counter()
+            trades.append(engine.backtest(contract, name, 300, ctx=ctx)[0])
+            secs.append(time.perf_counter() - t0)
+        for a, b in zip(*trades):
+            assert repr(a) == repr(b), f"{name}\n  python   {a}\n  compiled {b}"
+        assert len(trades[0]) == len(trades[1]), (name, len(trades[0]), len(trades[1]))
+        total += len(trades[0])
+        print(f"{name:<20}{len(trades[0]):>7,} trades identical   python {secs[0]:7.3f}s   "
+              f"compiled {secs[1]:7.3f}s   {secs[0] / secs[1]:5.1f}x")
+    print(f"kernel OK on {contract}: {total:,} trades identical in both loops")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cases", type=int, default=4000)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--tape", nargs="?", const="", metavar="CONTRACT",
+                    help="compare on prepared ticks instead of random cases")
     a = ap.parse_args()
     if kernel.LIB is None:
         raise SystemExit(f"nothing to compare: {kernel.STATUS}")
+    if a.tape is not None:
+        return compare_on_tape(a.tape)
     test_the_binary_was_built_from_this_source()
     test_the_compiled_loop_is_the_one_running()
     test_what_it_cannot_take_goes_to_python()
